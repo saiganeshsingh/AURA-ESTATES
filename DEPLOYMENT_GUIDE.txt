@@ -1,0 +1,43 @@
+---
+Title: Aura Estates Global Cloud Deployment (Production Ready)
+Description: How to deploy this local site safely to the internet so anyone in the world can access it.
+---
+
+1. ARCHITECTURE CHANGES APPLIED
+---------------------------------
+I have rewritten the backend so your real estate platform is now officially "Production-Ready".
+- 'settings.py' has been hardened. It now reads environment variables (.env files) to hide your SECRET_KEY and toggle DEBUG mode securely off in production. 
+- Integrated 'WhiteNoise': An enterprise package that intercepts, compresses, and caches all CSS and Plotly graphs, allowing your server to host static assets itself.
+- Upgraded Database Engine: While you are currently using SQLite3 (local spreadsheet database), the code is now wrapped in 'dj-database-url'. If you upload this to a server with a giant cloud Database (PostgreSQL), your app will instantly and automatically detach from SQLite and connect to it without changing one piece of code.
+- Added 'gunicorn': The enterprise-grade Web Service Gateway Interface required to handle 10,000+ simultaneous web browsers visiting your site.
+- Auto-generated 'Procfile' & 'requirements.txt': These files act as the launch keys for Cloud servers (like Heroku or Render) so they immediately know your site is a Django app powered by Gunicorn.
+
+2. HOW TO LAUNCH TO THE WORLD IN 10 MINUTES
+---------------------------------------------
+We recommend using **Render.com** (it has a great free tier for Python databases, unlike Heroku).
+
+Step 1: Upload to GitHub
+- Create a free GitHub account.
+- Upload this entire 'realestate_dashboard' folder to a new private repository.
+
+Step 2: Connect to Render.com
+- Create a free account on Render.com
+- Click "New -> Web Service" and link your GitHub repository.
+- Render will read the code. Ensure the following settings are detected:
+    - Environment: Python 3
+    - Build Command: `pip install -r requirements.txt && python manage.py migrate && python train_model.py`
+    - Start Command: `gunicorn realestate_dashboard.wsgi:application`
+
+Step 3: Set Your Cloud Environment Variables
+Inside the Render dashboard for your Web Service, click "Environment" and add these:
+- Key: `DEBUG`  -> Value: `False`
+- Key: `ALLOWED_HOSTS` -> Value: `*`
+- Key: `SECRET_KEY` -> Value: `(Generate a random 50 character password here)`
+- Key: `WEB_CONCURRENCY` -> Value: `4`
+
+Step 4: Deploy
+- Click "Deploy". 
+- Your system will install scikit-learn, build the Pandas datasets, train your AI Random Forest model right inside the cloud server, and boot up the Web App.
+- Render will give you a live global URL (e.g., https://bangalore-real-estate.onrender.com).
+
+That's it! Anyone in the world can now use your platform from their phones or laptops.

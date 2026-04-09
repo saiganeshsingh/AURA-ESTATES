@@ -1,0 +1,725 @@
+SECTION 1 — Market Pricing Intelligence
+
+
+1 Average rent per property type
+SELECT type, AVG(rent) avg_rent
+FROM Whitefield
+GROUP BY type
+ORDER BY avg_rent DESC;
+
+
+2 Median rent approximation
+SELECT percentile_cont(0.5) 
+WITHIN GROUP (ORDER BY rent) AS median_rent
+FROM Whitefield;
+
+3 Rent distribution buckets
+SELECT
+CASE
+WHEN rent <10000 THEN 'Budget'
+WHEN rent BETWEEN 10000 AND 20000 THEN 'Mid'
+WHEN rent BETWEEN 20000 AND 40000 THEN 'Premium'
+ELSE 'Luxury'
+END segment,
+COUNT(*) properties
+FROM Whitefield
+GROUP BY segment;
+
+
+4 Top 5 highest rent properties
+SELECT *
+FROM Whitefield
+ORDER BY rent DESC
+LIMIT 5;
+
+
+5 Rent variation by floor
+SELECT floor, AVG(rent)
+FROM Whitefield
+GROUP BY floor
+ORDER BY AVG(rent) DESC;
+
+
+
+SECTION 2 — Investment Opportunities
+
+
+
+6 Best ROI properties
+SELECT *,
+(property_size/rent) ROI
+FROM Whitefield
+ORDER BY ROI DESC
+LIMIT 20;
+
+
+7 Highest deposit burden properties
+SELECT *
+FROM Whitefield
+ORDER BY deposit/rent DESC
+LIMIT 10;
+
+
+8 Undervalued properties
+SELECT *
+FROM Whitefield
+WHERE rent <
+(SELECT AVG(rent) FROM Whitefield)
+AND property_size >
+(SELECT AVG(property_size) FROM Whitefield);
+
+
+9 Rent growth potential
+SELECT
+AVG(property_size)/AVG(rent) growth_indicator
+FROM Whitefield;
+
+
+10 Luxury but underpriced homes
+SELECT *
+FROM Whitefield
+WHERE gym+swimming_pool+lift+parking >=3
+AND rent < (SELECT AVG(rent) FROM Whitefield);
+
+
+SECTION 3 — Amenity Impact
+
+
+11 Amenity score vs rent
+SELECT
+(gym+swimming_pool+lift+parking) amenity_score,
+AVG(rent)
+FROM Whitefield
+GROUP BY amenity_score
+ORDER BY amenity_score DESC;
+
+
+12 Premium for swimming pool
+SELECT
+AVG(CASE WHEN swimming_pool=1 THEN rent END) pool_rent,
+AVG(CASE WHEN swimming_pool=0 THEN rent END) non_pool_rent
+FROM Whitefield;
+
+
+13 Premium for parking
+SELECT
+AVG(CASE WHEN parking=1 THEN rent END) parking_rent
+FROM Whitefield;
+
+
+14 Gym availability ratio
+SELECT
+SUM(gym)/COUNT(*)*100 gym_percentage
+FROM Whitefield;
+
+
+15 Amenities per property
+SELECT
+AVG(gym+swimming_pool+lift+parking) avg_amenities
+FROM Whitefield;
+SECTION 4 — Demand Signals
+16 Most common property configuration
+SELECT type, COUNT(*)
+FROM Whitefield
+GROUP BY type
+ORDER BY COUNT(*) DESC;
+
+
+17 Furnishing preference
+SELECT furnishing, COUNT(*)
+FROM Whitefield
+GROUP BY furnishing;
+
+
+18 Tenant affordability score
+SELECT rent/property_size affordability
+FROM Whitefield
+ORDER BY affordability;
+
+
+19 Most affordable listings
+SELECT *
+FROM Whitefield
+ORDER BY rent/property_size
+LIMIT 20;
+
+
+20 Rent volatility
+SELECT STDDEV(rent)
+FROM Whitefield;
+
+
+SECTION 5 — Property Age Analysis
+
+
+21 Rent by property age
+SELECT property_age, AVG(rent)
+FROM Whitefield
+GROUP BY property_age
+ORDER BY property_age;
+
+
+22 Old but expensive homes
+SELECT *
+FROM Whitefield
+WHERE property_age > 10
+AND rent > (SELECT AVG(rent) FROM Whitefield);
+
+
+23 New luxury supply
+SELECT *
+FROM Whitefield
+WHERE property_age < 2
+AND gym+swimming_pool+lift+parking >=3;
+
+
+SECTION 6 — Geo Spatial Insights
+
+
+24 Listing density clusters
+SELECT
+ROUND(latitude,2),
+ROUND(longitude,2),
+COUNT(*) properties
+FROM Whitefield
+GROUP BY 1,2
+ORDER BY properties DESC;
+
+
+25 High rent zones
+SELECT
+ROUND(latitude,2),
+ROUND(longitude,2),
+AVG(rent)
+FROM Whitefield
+GROUP BY 1,2
+ORDER BY AVG(rent) DESC;
+
+
+SECTION 7 — Competitive Intelligence
+
+
+26 Price outliers
+SELECT *
+FROM Whitefield
+WHERE rent >
+(SELECT AVG(rent)+2*STDDEV(rent) FROM Whitefield);
+
+
+27 Cheapest properties
+SELECT *
+FROM Whitefield
+ORDER BY rent ASC
+LIMIT 10;
+
+
+28 Rent per square foot ranking
+SELECT *,
+rent/property_size price_sqft
+FROM Whitefield
+ORDER BY price_sqft DESC;
+
+
+29 Top amenity properties
+SELECT *
+FROM Whitefield
+ORDER BY gym+swimming_pool+lift+parking DESC;
+
+
+30 Lowest amenity homes
+SELECT *
+FROM Whitefield
+WHERE gym+swimming_pool+lift+parking =0;
+
+
+SECTION 8 — Window Function Analytics
+
+
+31 Rent ranking
+SELECT rent,
+RANK() OVER(ORDER BY rent DESC) rent_rank
+FROM Whitefield;
+
+
+32 Property size ranking
+SELECT property_size,
+ROW_NUMBER() OVER(ORDER BY property_size DESC)
+FROM Whitefield;
+
+
+33 Rent percentile
+SELECT rent,
+PERCENT_RANK() OVER(ORDER BY rent)
+FROM Whitefield;
+
+
+34 Moving average rent
+SELECT rent,
+AVG(rent) OVER(
+ORDER BY rent
+ROWS BETWEEN 5 PRECEDING AND CURRENT ROW
+)
+FROM Whitefield;
+
+
+SECTION 9 — Operator Strategy Insights
+
+
+35 Best value properties
+SELECT *,
+property_size/rent value_score
+FROM Whitefield
+ORDER BY value_score DESC;
+
+
+36 High rent but small houses
+SELECT *
+FROM Whitefield
+WHERE property_size <
+(SELECT AVG(property_size) FROM Whitefield)
+AND rent >
+(SELECT AVG(rent) FROM Whitefield);
+
+
+37 Cheapest luxury homes
+SELECT *
+FROM Whitefield
+WHERE gym=1 AND swimming_pool=1
+ORDER BY rent;
+
+
+38 Amenity premium
+SELECT
+AVG(rent) -
+(SELECT AVG(rent) FROM Whitefield WHERE gym=0)
+FROM Whitefield
+WHERE gym=1;
+
+
+39 Rent efficiency
+SELECT
+AVG(rent/property_size)
+FROM Whitefield;
+
+
+40 Large house premium
+SELECT
+CASE
+WHEN property_size>1500 THEN 'Large'
+ELSE 'Normal'
+END category,
+AVG(rent)
+FROM Whitefield
+GROUP BY category;
+
+
+SECTION 10 — Strategic Market Indicators
+
+
+41 Supply segmentation
+SELECT type,
+COUNT(*) supply
+FROM Whitefield
+GROUP BY type;
+42 Deposit burden index
+SELECT AVG(deposit/rent)
+FROM Whitefield;
+
+
+43 Most expensive configuration
+SELECT type,
+AVG(rent)
+FROM Whitefield
+GROUP BY type
+ORDER BY AVG(rent) DESC
+LIMIT 1;
+
+
+44 High amenity cluster
+SELECT COUNT(*)
+FROM Whitefield
+WHERE gym+swimming_pool+lift+parking >=3;
+
+
+45 Furnished luxury segment
+SELECT *
+FROM Whitefield
+WHERE furnishing='Furnished'
+AND rent>20000;
+
+
+46 Tenant friendly homes
+SELECT *
+FROM Whitefield
+WHERE deposit < rent*5;
+
+
+47 Property density
+SELECT COUNT(*)
+FROM Whitefield;
+
+
+48 Amenity-rich properties
+SELECT *
+FROM Whitefield
+WHERE gym+swimming_pool+lift+parking >=2;
+
+
+49 Affordable large homes
+SELECT *
+FROM Whitefield
+WHERE property_size>1200
+AND rent<15000;
+
+
+50 Market competitiveness score
+SELECT
+AVG(rent)*(AVG(gym+swimming_pool+lift+parking))/AVG(property_size)
+AS competitiveness_index
+FROM Whitefield;
+
+
+
+
+
+50 Unique Real Estate Insight Queries
+
+
+1 Property Rent Efficiency Score
+
+SELECT *,
+rent/property_size AS rent_efficiency
+FROM Whitefield
+ORDER BY rent_efficiency DESC;
+
+2 Property Amenity Density
+SELECT *,
+(gym + swimming_pool + lift + parking)/4.0 AS amenity_density
+FROM Whitefield;
+
+3 Tenant Value Index
+SELECT *,
+(property_size/rent) + (gym+swimming_pool+lift+parking) AS tenant_value_index
+FROM Whitefield
+ORDER BY tenant_value_index DESC;
+
+4 Premium Property Detector
+SELECT *
+FROM Whitefield
+WHERE rent > AVG(rent) OVER()
+ORDER BY rent DESC;
+
+5 Cheapest Property per Type
+SELECT type, MIN(rent) cheapest_rent
+FROM Whitefield
+GROUP BY type;
+
+6 Most Spacious Homes
+SELECT *
+FROM Whitefield
+ORDER BY property_size DESC
+LIMIT 20;
+
+7 Small but Expensive Properties
+SELECT *
+FROM Whitefield
+WHERE property_size <
+(SELECT AVG(property_size) FROM Whitefield)
+AND rent >
+(SELECT AVG(rent) FROM Whitefield);
+
+8 Rent to Amenity Ratio
+SELECT *,
+rent/(gym+swimming_pool+lift+parking+1) rent_per_amenity
+FROM Whitefield;
+
+
+9 Tenant Comfort Score
+SELECT *,
+(property_size/100) + (gym+swimming_pool+lift+parking) comfort_score
+FROM Whitefield
+ORDER BY comfort_score DESC;
+
+
+10 Rental Yield Proxy
+SELECT *,
+(rent*12)/deposit yield_ratio
+FROM Whitefield
+ORDER BY yield_ratio DESC;
+
+11 Property Size Segmentation
+SELECT
+CASE
+WHEN property_size<600 THEN 'Compact'
+WHEN property_size BETWEEN 600 AND 1200 THEN 'Medium'
+ELSE 'Large'
+END size_segment,
+COUNT(*) properties
+FROM Whitefield
+GROUP BY size_segment;
+
+
+12 Rent Difference from Market Average
+SELECT *,
+rent - AVG(rent) OVER() rent_difference
+FROM Whitefield;
+
+
+13 Amenity Rich Houses
+SELECT *
+FROM Whitefield
+WHERE gym+swimming_pool+lift+parking >=3;
+
+
+14 Luxury Premium Ratio
+SELECT
+AVG(rent) FILTER (WHERE gym+swimming_pool+lift+parking>=3) /
+AVG(rent) luxury_premium
+FROM Whitefield;
+
+
+15 Property Competition Score
+SELECT type,
+COUNT(*) listings,
+AVG(rent) avg_rent
+FROM Whitefield
+GROUP BY type;
+
+
+16 Floor Premium Index
+SELECT *,
+rent/NULLIF(floor,0) floor_premium
+FROM Whitefield;
+
+
+17 Amenity Weighted Rent
+SELECT *,
+rent*(1+(gym+swimming_pool+lift+parking)/10) adjusted_rent
+FROM Whitefield;
+
+
+18 Cheap Luxury Homes
+SELECT *
+FROM Whitefield
+WHERE (gym+swimming_pool+lift+parking)>=3
+AND rent < (SELECT AVG(rent) FROM Whitefield);
+
+
+19 Property Density by Coordinates
+SELECT ROUND(latitude,3),ROUND(longitude,3),
+COUNT(*) properties
+FROM Whitefield
+GROUP BY 1,2
+ORDER BY properties DESC;
+
+20 Rent Rank per Property Type
+SELECT type,rent,
+RANK() OVER(PARTITION BY type ORDER BY rent DESC)
+FROM Whitefield;
+
+21 Best Budget Houses
+SELECT *
+FROM Whitefield
+ORDER BY rent/property_size
+LIMIT 15;
+
+22 Furnishing Premium
+SELECT furnishing,
+AVG(rent/property_size) price_density
+FROM Whitefield
+GROUP BY furnishing;
+
+23 Building Popularity Index
+SELECT building_type,
+COUNT(*) listings
+FROM Whitefield
+GROUP BY building_type
+ORDER BY listings DESC;
+
+
+24 Property Quality Score
+SELECT *,
+(property_size/100)+(gym+swimming_pool+lift+parking) quality_score
+FROM Whitefield
+ORDER BY quality_score DESC;
+
+25 Premium Location Score
+SELECT ROUND(latitude,2),ROUND(longitude,2),
+AVG(rent) avg_rent
+FROM Whitefield
+GROUP BY 1,2;
+
+
+26 Price Density Index
+SELECT *,
+rent/property_size price_density
+FROM Whitefield;
+
+
+27 Tenant Burden Index
+SELECT *,
+deposit/rent burden_index
+FROM Whitefield;
+
+
+28 Amenity Distribution
+SELECT
+gym+swimming_pool+lift+parking amenity_count,
+COUNT(*) properties
+FROM Whitefield
+GROUP BY amenity_count;
+
+
+29 Property Age Segmentation
+SELECT
+CASE
+WHEN property_age<3 THEN 'New'
+WHEN property_age BETWEEN 3 AND 10 THEN 'Mid'
+ELSE 'Old'
+END age_group,
+COUNT(*) properties
+FROM Whitefield
+GROUP BY age_group;
+
+
+30 Premium Amenity Houses
+SELECT *
+FROM Whitefield
+WHERE gym=1 AND swimming_pool=1;
+
+
+31 Cheapest Large Homes
+SELECT *
+FROM Whitefield
+WHERE property_size>1200
+ORDER BY rent;
+
+
+32 Rental Gap by Property Type
+SELECT type,
+MAX(rent)-MIN(rent) rent_gap
+FROM Whitefield
+GROUP BY type;
+
+
+33 Large Property Rent Premium
+SELECT
+CASE
+WHEN property_size>1200 THEN 'Large'
+ELSE 'Normal'
+END segment,
+AVG(rent)
+FROM Whitefield
+GROUP BY segment;
+
+
+34 Listing Popularity Rank
+SELECT type,
+COUNT(*) listings,
+RANK() OVER(ORDER BY COUNT(*) DESC)
+FROM Whitefield
+GROUP BY type;
+
+
+35 Amenity Weighted ROI
+SELECT *,
+(property_size/rent)*(gym+swimming_pool+lift+parking+1) roi_score
+FROM Whitefield;
+
+
+36 Tenant Comfort vs Rent
+SELECT
+AVG(property_size) avg_size,
+AVG(rent) avg_rent
+FROM Whitefield;
+
+
+37 Furnished Luxury Listings
+SELECT *
+FROM Whitefield
+WHERE furnishing='Furnished'
+AND gym+swimming_pool+lift+parking>=2;
+
+
+38 Rental Profitability Indicator
+SELECT *,
+rent/(property_size+deposit) profitability
+FROM Whitefield;
+
+
+39 Amenity Impact Ranking
+SELECT *,
+RANK() OVER(ORDER BY gym+swimming_pool+lift+parking DESC)
+FROM Whitefield;
+
+
+40 Price Outlier Detection
+SELECT *
+FROM Whitefield
+WHERE rent >
+(SELECT AVG(rent)*1.5 FROM Whitefield);
+
+
+41 Budget Segment Share
+SELECT
+COUNT(*) FILTER (WHERE rent<10000)*100.0/COUNT(*) budget_share
+FROM Whitefield;
+
+
+42 Premium Segment Share
+SELECT
+COUNT(*) FILTER (WHERE rent>30000)*100.0/COUNT(*) premium_share
+FROM Whitefield;
+
+
+43 Market Value Score
+SELECT *,
+rent/property_size + deposit/100000 value_score
+FROM Whitefield;
+
+
+44 Rent Growth Potential
+SELECT *,
+(property_size/1000)+(gym+swimming_pool+lift+parking) growth_score
+FROM Whitefield;
+
+
+45 Cheap Amenity Properties
+SELECT *
+FROM Whitefield
+WHERE gym=1
+AND rent < (SELECT AVG(rent) FROM Whitefield);
+
+
+46 Property Size Rank
+SELECT property_size,
+RANK() OVER(ORDER BY property_size DESC)
+FROM Whitefield;
+
+
+47 Rent Rank
+SELECT rent,
+DENSE_RANK() OVER(ORDER BY rent DESC)
+FROM Whitefield;
+
+
+48 Amenity Rich Clusters
+SELECT ROUND(latitude,2),ROUND(longitude,2),
+AVG(gym+swimming_pool+lift+parking) amenities
+FROM Whitefield
+GROUP BY 1,2;
+
+
+49 Affordable Large Houses
+SELECT *
+FROM Whitefield
+WHERE property_size>1000
+AND rent <15000;
+
+
+
+50 Rental Market Score
+SELECT
+AVG(rent)*(AVG(gym+swimming_pool+lift+parking))/AVG(property_size)
+AS market_score
+FROM Whitefield;

@@ -1,0 +1,188 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Aura Estates | Exquisite Living in Bangalore{% endblock %}
+
+{% block extra_head %}
+<style>
+    .hero-premium {
+        background: linear-gradient(rgba(15, 23, 42, 0.7), rgba(15, 23, 42, 0.7)), 
+                    url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+        height: 90vh;
+        display: flex;
+        align-items: center;
+        position: relative;
+        overflow: hidden;
+        margin-top: -80px; /* Offset fixed navbar */
+    }
+    
+    .hero-content {
+        z-index: 2;
+        padding-top: 80px;
+    }
+    
+    .hero-title {
+        font-family: 'Playfair Display', serif;
+        font-weight: 700;
+        font-size: 5rem;
+        line-height: 1.1;
+        margin-bottom: 1.5rem;
+        color: white;
+    }
+    
+    .hero-subtitle {
+        font-size: 1.25rem;
+        color: rgba(255, 255, 255, 0.8);
+        max-width: 600px;
+        margin-bottom: 2.5rem;
+        line-height: 1.6;
+    }
+    
+    .feature-card-premium {
+        background: white;
+        border-radius: 24px;
+        padding: 3rem;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.05);
+        transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        height: 100%;
+        border: 1px solid rgba(0,0,0,0.05);
+    }
+    
+    .feature-card-premium:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 30px 60px rgba(197, 168, 128, 0.15);
+        border-color: var(--accent);
+    }
+    
+    .icon-box-premium {
+        width: 70px;
+        height: 70px;
+        background: rgba(197, 168, 128, 0.1);
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--accent);
+        font-size: 2rem;
+        margin-bottom: 2rem;
+    }
+    
+    .stat-badge {
+        background: var(--accent);
+        color: white;
+        padding: 8px 16px;
+        border-radius: 50px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-uppercase: uppercase;
+        margin-bottom: 1.5rem;
+        display: inline-block;
+    }
+    
+    @media (max-width: 991.98px) {
+        .hero-title { font-size: 3.5rem; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-premium">
+    <div class="container hero-content">
+        <div class="row align-items-center">
+            <div class="col-lg-8 animate-fade-in">
+                <span class="stat-badge animate-fade-in" style="animation-delay: 0.2s;">Established 2024</span>
+                <h1 class="hero-title animate-fade-in" style="animation-delay: 0.4s;">Refinement in <br><span class="text-accent">Every Detail.</span></h1>
+                <p class="hero-subtitle animate-fade-in" style="animation-delay: 0.6s;">Discover Bangalore's most exclusive residences with Aura Estates. We specialize in high-end properties and data-driven market valuations.</p>
+                
+                <div class="d-flex gap-3 animate-fade-in" style="animation-delay: 0.8s;">
+                    <a href="{% url 'search' %}" class="btn btn-premium px-5 py-3">
+                        Explore Portfolio <i class="fas fa-arrow-right ms-2"></i>
+                    </a>
+                    <a href="{% url 'sell' %}" class="btn btn-outline-light px-5 py-3 btn-lg rounded-pill fw-bold">
+                        List Property
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Action Section -->
+<section class="py-5" style="background: #f8fafc; margin-top: -100px; position: relative; z-index: 10;">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-6 animate-fade-in" style="animation-delay: 1s;">
+                <div class="feature-card-premium">
+                    <div class="icon-box-premium">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <h3 class="fw-bold mb-3" style="font-family: 'Playfair Display', serif;">Bespoke Search</h3>
+                    <p class="text-muted mb-4 lead">Tailor your search with advanced filters for locality proximity, elite amenities, and tenant preferences.</p>
+                    <a href="{% url 'search' %}" class="btn btn-link text-accent fw-bold p-0 text-decoration-none">
+                        START THE ENGINE <i class="fas fa-chevron-right ms-2"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-6 animate-fade-in" style="animation-delay: 1.2s;">
+                <div class="feature-card-premium">
+                    <div class="icon-box-premium">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h3 class="fw-bold mb-3" style="font-family: 'Playfair Display', serif;">Aura Intelligence</h3>
+                    <p class="text-muted mb-4 lead">Unlock the real power of your property with our AI market analysis and real-time valuation tools.</p>
+                    <a href="{% url 'predict_rent' %}" class="btn btn-link text-accent fw-bold p-0 text-decoration-none">
+                        PREDICT VALUE <i class="fas fa-chevron-right ms-2"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Narrative Section -->
+<section class="container py-100">
+    <div class="row g-5 align-items-center">
+        <div class="col-lg-6 position-relative">
+            <div class="p-4 bg-soft-accent rounded-circle position-absolute top-0 start-0 opacity-10" style="width: 300px; height: 300px; z-index: -1;"></div>
+            <img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" alt="Exquisite Property" class="img-fluid rounded-24 shadow-premium">
+        </div>
+        <div class="col-lg-6">
+            <h6 class="text-uppercase fw-bold text-accent mb-3 letter-spacing-2">Why Aura Estates</h6>
+            <h2 class="display-5 fw-bold mb-4" style="font-family: 'Playfair Display', serif;">The Standard of Luxury Real Estate</h2>
+            
+            <div class="d-flex mb-4">
+                <div class="me-4"><i class="fas fa-check-circle text-accent fs-4"></i></div>
+                <div>
+                    <h5 class="fw-bold mb-2">Curated Portfolio</h5>
+                    <p class="text-muted">Every listing is hand-vetted for accuracy and premium standards, ensuring you only see the best of Bangalore.</p>
+                </div>
+            </div>
+            
+            <div class="d-flex mb-4">
+                <div class="me-4"><i class="fas fa-microchip text-accent fs-4"></i></div>
+                <div>
+                    <h5 class="fw-bold mb-2">Market Intelligence</h5>
+                    <p class="text-muted">Our platform is built on data. We provide more than just listings; we provide market insights that empower decisions.</p>
+                </div>
+            </div>
+            
+            <div class="d-flex mb-5">
+                <div class="me-4"><i class="fas fa-handshake text-accent fs-4"></i></div>
+                <div>
+                    <h5 class="fw-bold mb-2">Seamless Transactions</h5>
+                    <p class="text-muted">From initial search to final lease agreement, our streamlined interface makes real estate effortless.</p>
+                </div>
+            </div>
+            
+            <a href="{% url 'search' %}" class="btn btn-premium px-5 py-3">View Collections</a>
+        </div>
+    </div>
+</section>
+
+<style>
+    .py-100 { padding-top: 100px; padding-bottom: 100px; }
+    .rounded-24 { border-radius: 24px; }
+    .shadow-premium { box-shadow: 0 40px 80px rgba(15, 23, 42, 0.1); }
+</style>
+{% endblock %}

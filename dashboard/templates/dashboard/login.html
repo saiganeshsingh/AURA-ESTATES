@@ -1,0 +1,78 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Authentication | Aura Estates{% endblock %}
+
+{% block content %}
+<div class="container d-flex align-items-center justify-content-center" style="min-height: 85vh;">
+    <div class="row w-100 justify-content-center animate-fade-in">
+        <div class="col-md-6 col-lg-5">
+            <div class="card-premium p-4 p-md-5">
+                <!-- Brand Lockup -->
+                <div class="text-center mb-5">
+                    <div class="bg-soft-accent rounded-circle p-3 d-inline-flex mb-4">
+                        <i class="fas fa-shield-alt text-accent fs-3"></i>
+                    </div>
+                    <h2 class="fw-bold mb-2" style="font-family: 'Playfair Display', serif;">Executive Portal</h2>
+                    <p class="text-muted small letter-spacing-1">SECURE ADMINISTRATIVE ACCESS</p>
+                </div>
+
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert bg-soft-danger text-danger border-0 small px-4 py-3 rounded-4 mb-4">
+                            <i class="fas fa-exclamation-triangle me-2"></i> {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <form method="POST" action="{% url 'admin_login' %}">
+                    {% csrf_token %}
+                    
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold text-muted text-uppercase mb-2">Identifier</label>
+                        <div class="input-group search-premium">
+                            <span class="input-group-text border-0 bg-transparent ps-3"><i class="fas fa-id-card text-muted"></i></span>
+                            <input type="text" name="username" class="form-control border-0 py-3" required placeholder="Administrator ID" autofocus>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-5">
+                        <label class="form-label small fw-bold text-muted text-uppercase mb-2">Secret Code</label>
+                        <div class="input-group search-premium">
+                            <span class="input-group-text border-0 bg-transparent ps-3"><i class="fas fa-key text-muted"></i></span>
+                            <input type="password" name="password" class="form-control border-0 py-3" required placeholder="••••••••">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-premium w-100 py-3 shadow-premium-hover">
+                        <i class="fas fa-unlock-alt me-2"></i> Authorize Entry
+                    </button>
+                    
+                    <div class="text-center mt-5">
+                        <a href="{% url 'home' %}" class="btn btn-link text-muted small text-decoration-none">
+                            <i class="fas fa-arrow-left me-2"></i> Exit to Public Portal
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-soft-accent { background-color: rgba(197, 168, 128, 0.1); }
+    .bg-soft-danger { background-color: rgba(220, 53, 69, 0.05); }
+    .text-accent { color: var(--accent); }
+    .letter-spacing-1 { letter-spacing: 1px; }
+    .search-premium {
+        background: #f8fafc;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        transition: all 0.3s ease;
+    }
+    .search-premium:focus-within {
+        background: white;
+        border-color: var(--accent);
+        box-shadow: 0 4px 12px rgba(197,168,128,0.1);
+    }
+</style>
+{% endblock %}

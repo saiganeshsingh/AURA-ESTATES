@@ -1,0 +1,31 @@
+
+
+
+1) Open a PowerShell in the project root
+cd C:\Users\Sai Ganesh\Desktop\realestate_dashboard
+
+
+2) Create (or activate) the virtual environment
+If not created yet:
+python -m venv .venv
+
+
+Activate:
+.\.venv\Scripts\Activate.ps1
+
+
+
+django -admin startproject
+
+3) Install dependencies
+pip install django
+pip install
+pip install -r ..\requirements.txt
+
+
+4) Apply Django migrations
+python manage.py migrate
+
+
+5) Run the Django development server
+python manage.py runserver

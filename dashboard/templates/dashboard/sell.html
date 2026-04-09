@@ -1,0 +1,183 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}List Your Property | Aura Estates{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10 col-xl-9 animate-fade-in">
+            <div class="text-center mb-5">
+                <h1 class="display-5 fw-bold" style="font-family: 'Playfair Display', serif;">List Your Property</h1>
+                <p class="text-muted lead">Reach thousands of premium buyers and tenants in Bangalore.</p>
+            </div>
+
+            {% if message %}
+            <div class="alert alert-success card-premium border-0 mb-5 p-4 d-flex align-items-center" role="alert">
+                <i class="fas fa-check-circle fa-2x me-3 text-success"></i>
+                <div>
+                    <h5 class="mb-0 fw-bold">Success!</h5>
+                    <p class="mb-0">{{ message }}</p>
+                </div>
+                <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+            </div>
+            {% endif %}
+
+            <div class="card-premium p-4 p-md-5">
+                <form method="POST" action="{% url 'sell' %}" class="row g-4">
+                    {% csrf_token %}
+                    
+                    <div class="col-12 border-bottom pb-3 mb-2">
+                        <h4 style="font-family: 'Playfair Display', serif;"><i class="fas fa-info-circle me-2 text-accent"></i>Basic Details</h4>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label class="form-label">Locality *</label>
+                        <select name="locality" class="form-select" required>
+                            <option value="" disabled selected>Select Locality</option>
+                            <option value="Whitefield">Whitefield</option>
+                            <option value="Bellandur">Bellandur</option>
+                            <option value="Electronic City">Electronic City</option>
+                            <option value="Yelahanka">Yelahanka</option>
+                            <option value="Brookefield">Brookefield</option>
+                            <option value="Varthur">Varthur</option>
+                            <option value="Kaggadasapura">Kaggadasapura</option>
+                            <option value="KR Puram">KR Puram</option>
+                            <option value="Indiranagar">Indiranagar</option>
+                            <option value="Koramangala">Koramangala</option>
+                            <option value="HSR Layout">HSR Layout</option>
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label class="form-label">Property Type *</label>
+                        <select name="type" class="form-select" required>
+                            <option value="" disabled selected>Select Type</option>
+                            <option value="BHK1">1 BHK</option>
+                            <option value="BHK2">2 BHK</option>
+                            <option value="BHK3">3 BHK</option>
+                            <option value="BHK4">4 BHK+</option>
+                            <option value="RK1">1 RK</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Expected Rent (₹) *</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0">₹</span>
+                            <input type="number" name="rent" class="form-control border-start-0" placeholder="Monthly rent" required>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label class="form-label">Security Deposit (₹) *</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0">₹</span>
+                            <input type="number" name="deposit" class="form-control border-start-0" placeholder="Security deposit" required>
+                        </div>
+                    </div>
+
+                    <div class="col-12 border-bottom pb-3 mt-5 mb-2">
+                        <h4 style="font-family: 'Playfair Display', serif;"><i class="fas fa-ruler-combined me-2 text-accent"></i>Specifications</h4>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Size (sqft) *</label>
+                        <input type="number" name="property_size" class="form-control" required placeholder="e.g. 1200">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Bathrooms *</label>
+                        <input type="number" name="bathroom" class="form-control" required placeholder="e.g. 2">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Property Age (Years) *</label>
+                        <input type="number" name="property_age" class="form-control" required placeholder="e.g. 3">
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <label class="form-label">Floor Number *</label>
+                        <input type="number" name="floor" class="form-control" required placeholder="e.g. 2">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Total Floors</label>
+                        <input type="number" name="total_floor" class="form-control" placeholder="e.g. 5">
+                    </div>
+                     <div class="col-md-4">
+                        <label class="form-label">Building Type</label>
+                        <select name="building_type" class="form-select">
+                            <option value="AP">Apartment</option>
+                            <option value="IF">Independent Floor</option>
+                            <option value="IH">Independent House</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12 border-bottom pb-3 mt-5 mb-2">
+                        <h4 style="font-family: 'Playfair Display', serif;"><i class="fas fa-couch me-2 text-accent"></i>Preferences</h4>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Tenant Preference *</label>
+                        <select name="lease_type" class="form-select" required>
+                            <option value="ANYONE">Anyone</option>
+                            <option value="FAMILY">Family</option>
+                            <option value="BACHELOR">Bachelor</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Furnishing *</label>
+                        <select name="furnishing" class="form-select" required>
+                            <option value="SEMI_FURNISHED">Semi Furnished</option>
+                            <option value="FULLY_FURNISHED">Fully Furnished</option>
+                            <option value="NOT_FURNISHED">Not Furnished</option>
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <label class="form-label">Parking</label>
+                        <select name="parking" class="form-select">
+                            <option value="BOTH">Both</option>
+                            <option value="TWO_WHEELER">Two Wheeler</option>
+                            <option value="FOUR_WHEELER">Four Wheeler</option>
+                            <option value="NONE">None</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12 mt-4">
+                        <div class="p-4 rounded-4" style="background: #f8fafc; border: 1px dashed #cbd5e1;">
+                            <label class="form-label mb-3 d-block">Available Amenities</label>
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" name="gym" id="gym">
+                                        <label class="form-check-label fw-medium" for="gym">Gymnasium</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" name="swimming_pool" id="swimming">
+                                        <label class="form-check-label fw-medium" for="swimming">Swimming Pool</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" name="lift" id="lift">
+                                        <label class="form-check-label fw-medium" for="lift">Elevator/Lift</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 mt-5 text-center">
+                        <button type="submit" class="btn btn-premium btn-lg px-5">
+                            <i class="fas fa-paper-plane me-2"></i>Publish Listing
+                        </button>
+                        <p class="text-muted small mt-3">By clicking Publish, you agree to our terms and conditions.</p>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

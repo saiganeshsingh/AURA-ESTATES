@@ -1,0 +1,146 @@
+{% extends "dashboard/admin_base.html" %}
+
+{% block title %}Amenities Impact | Aura Estates{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Hero Header -->
+    <div class="text-center mb-5 animate-fade-in">
+        <h6 class="text-uppercase fw-bold text-accent mb-3 letter-spacing-2">Amenity Intelligence</h6>
+        <h1 class="display-4 fw-bold" style="font-family: 'Playfair Display', serif;">Impact Analysis</h1>
+        <p class="text-muted lead mx-auto" style="max-width: 700px;">
+            Discover how different amenities influence rental premiums across Bangalore's real estate landscape.
+        </p>
+    </div>
+
+    <!-- Key Insight Alert -->
+    <div class="card-premium border-0 mb-5 p-4 d-flex align-items-center bg-soft-accent animate-fade-in">
+        <div class="bg-accent rounded-circle p-3 me-4 text-white">
+            <i class="fas fa-lightbulb fs-4"></i>
+        </div>
+        <div>
+            <h5 class="mb-1 fw-bold text-dark">Strategic Intelligence</h5>
+            <p class="mb-0 text-muted small">Properties with premium amenities command significantly higher rents. This analysis shows the average rental price for properties with and without each amenity.</p>
+        </div>
+    </div>
+
+    <!-- Main Chart -->
+    <div class="card-premium p-4 p-md-5 mb-5 animate-fade-in">
+        <div class="d-flex align-items-center mb-4 border-bottom pb-4">
+            <div class="bg-primary bg-opacity-10 p-3 rounded-circle me-3">
+                <i class="fas fa-chart-bar text-primary fs-4"></i>
+            </div>
+            <h3 class="fw-bold mb-0" style="font-family: 'Playfair Display', serif;">Average Rent by Amenity Presence</h3>
+        </div>
+        {{ chart|safe }}
+    </div>
+
+    <!-- Amenity Stats Grid -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <div class="card-premium p-4 text-center h-100">
+                <div class="bg-soft-primary rounded-circle p-3 mx-auto mb-3" style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-dumbbell text-primary fs-4"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Gym</h5>
+                <div class="h3 fw-bold text-accent mb-1">₹{{ amenity_impact.0 }}</div>
+                <div class="text-muted small">Avg Premium Rent</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card-premium p-4 text-center h-100">
+                <div class="bg-soft-primary rounded-circle p-3 mx-auto mb-3" style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-swimmer text-primary fs-4"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Pool</h5>
+                <div class="h3 fw-bold text-accent mb-1">₹{{ amenity_impact.1 }}</div>
+                <div class="text-muted small">Avg Premium Rent</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card-premium p-4 text-center h-100">
+                <div class="bg-soft-primary rounded-circle p-3 mx-auto mb-3" style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-elevator text-primary fs-4"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Lift</h5>
+                <div class="h3 fw-bold text-accent mb-1">₹{{ amenity_impact.2 }}</div>
+                <div class="text-muted small">Avg Premium Rent</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card-premium p-4 text-center h-100">
+                <div class="bg-soft-primary rounded-circle p-3 mx-auto mb-3" style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-car text-primary fs-4"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Parking</h5>
+                <div class="h3 fw-bold text-accent mb-1">₹{{ amenity_impact.3 }}</div>
+                <div class="text-muted small">Avg Premium Rent</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Findings Section -->
+    <div class="row g-5 mb-5">
+        <div class="col-lg-6">
+            <div class="card-premium p-4 p-md-5 h-100">
+                <h4 class="fw-bold mb-4" style="font-family: 'Playfair Display', serif;"><i class="fas fa-star text-accent me-2"></i>Market Insights</h4>
+                <div class="row g-3">
+                    {% for insight in insights %}
+                    <div class="col-12">
+                        <div class="d-flex align-items-start p-3 bg-light rounded-3 border-start border-4 border-success">
+                            <i class="fas fa-check-circle text-success mt-1 me-3"></i>
+                            <span class="small fw-medium">{{ insight }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card-premium p-4 p-md-5 h-100">
+                <h4 class="fw-bold mb-4" style="font-family: 'Playfair Display', serif;"><i class="fas fa-map-marked-alt text-accent me-2"></i>Impact by Locality</h4>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr class="small text-muted letter-spacing-1">
+                                <th>LOCALITY</th>
+                                <th class="text-end">GYM</th>
+                                <th class="text-end">POOL</th>
+                            </tr>
+                        </thead>
+                        <tbody class="small fw-medium">
+                            {% for item in amenity_by_locality %}
+                            <tr>
+                                <td class="text-muted">{{ item.0 }}</td>
+                                <td class="text-end text-dark">₹{{ item.1 }}</td>
+                                <td class="text-end text-dark">₹{{ item.2 }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <p class="x-small text-muted mt-3 mb-0">* Showing top regions by amenity coverage.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Area -->
+    <div class="text-center mt-5">
+        <a href="/" class="btn btn-premium px-5 py-3 me-3">
+            <i class="fas fa-home me-2"></i>Back to Portal
+        </a>
+        <a href="/insights/" class="btn btn-outline-secondary px-5 py-3">
+            Market Intelligence
+        </a>
+    </div>
+</div>
+
+<style>
+    .letter-spacing-1 { letter-spacing: 1px; }
+    .letter-spacing-2 { letter-spacing: 2px; }
+    .bg-soft-accent { background-color: rgba(197, 168, 128, 0.1); }
+    .bg-soft-primary { background-color: rgba(15, 23, 42, 0.05); }
+    .text-accent { color: var(--accent); }
+    .x-small { font-size: 0.75rem; }
+</style>
+{% endblock %}

@@ -1,0 +1,297 @@
+{% extends "dashboard/admin_base.html" %}
+
+{% block title %}Executive Analytics | Aura Estates{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Hero Header -->
+    <div class="text-center mb-5 animate-fade-in">
+        <h6 class="text-uppercase fw-bold text-accent mb-3 letter-spacing-2">Executive Overview</h6>
+        <h1 class="display-4 fw-bold" style="font-family: 'Playfair Display', serif;">Market Intelligence Dashboard</h1>
+        <p class="text-muted lead mx-auto" style="max-width: 700px;">
+            A high-level view of Bangalore's rental landscape, combining supply metrics, pricing analytics, and locality trends.
+        </p>
+    </div>
+
+    <!-- Key Metrics Grid -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <div class="card-premium p-4 text-center">
+                <div class="bg-soft-primary rounded-circle p-3 mx-auto mb-3" style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-home text-primary fs-4"></i>
+                </div>
+                <h6 class="text-muted small text-uppercase fw-bold mb-2">Total Listings</h6>
+                <div class="h3 fw-bold mb-0 text-dark">{{ summary.total_properties }}</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card-premium p-4 text-center">
+                <div class="bg-soft-accent rounded-circle p-3 mx-auto mb-3" style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-rupee-sign text-accent fs-4"></i>
+                </div>
+                <h6 class="text-muted small text-uppercase fw-bold mb-2">Avg Market Rent</h6>
+                <div class="h3 fw-bold mb-0 text-dark">₹{{ summary.avg_rent }}</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card-premium p-4 text-center">
+                <div class="bg-soft-primary rounded-circle p-3 mx-auto mb-3" style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-wallet text-primary fs-4"></i>
+                </div>
+                <h6 class="text-muted small text-uppercase fw-bold mb-2">Avg Security Deposit</h6>
+                <div class="h3 fw-bold mb-0 text-dark">₹{{ summary.avg_deposit }}</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card-premium p-4 text-center">
+                <div class="bg-soft-accent rounded-circle p-3 mx-auto mb-3" style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-crown text-accent fs-4"></i>
+                </div>
+                <h6 class="text-muted small text-uppercase fw-bold mb-2">Peak Market Rent</h6>
+                <div class="h3 fw-bold mb-0 text-dark">₹{{ summary.max_rent }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Premium Locality Highlight -->
+    <div class="card-premium border-0 mb-5 p-4 d-flex align-items-center justify-content-between bg-primary text-white">
+        <div class="d-flex align-items-center">
+            <div class="bg-white bg-opacity-20 rounded-circle p-3 me-4">
+                <i class="fas fa-star text-white fs-4"></i>
+            </div>
+            <div>
+                <h4 class="mb-1 fw-bold" style="font-family: 'Playfair Display', serif;">Premium Market Leader</h4>
+                <p class="mb-0 text-white-50">Dominating with the highest regional average rental yield.</p>
+            </div>
+        </div>
+        <div class="text-end">
+            <div class="h3 fw-bold mb-0">{{ premium_locality.0 }}</div>
+            <span class="badge bg-accent text-white">₹{{ premium_locality.1 }} Average</span>
+        </div>
+    </div>
+
+    <!-- Main Charts & Detailed Tables -->
+    <div class="row g-5 mb-5">
+        <div class="col-lg-7">
+            <div class="card-premium p-4 p-md-5 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4 class="fw-bold mb-0" style="font-family: 'Playfair Display', serif;">Regional Rent Distribution</h4>
+                    <span class="text-muted small">By Locality</span>
+                </div>
+                <div class="chart-wrapper">
+                    {{ chart|safe }}
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card-premium p-4 p-md-5 h-100">
+                <h4 class="fw-bold mb-4" style="font-family: 'Playfair Display', serif;">Density vs Value</h4>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle custom-table">
+                        <thead>
+                            <tr class="small text-muted letter-spacing-1">
+                                <th>LOCALITY</th>
+                                <th class="text-end">RENT/SQFT</th>
+                            </tr>
+                        </thead>
+                        <tbody class="small fw-medium">
+                            {% for item in rent_per_sqft %}
+                            <tr>
+                                <td class="text-muted"><i class="fas fa-map-pin me-2 text-accent x-small"></i>{{ item.0 }}</td>
+                                <td class="text-end fw-bold text-dark">₹{{ item.1 }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Secondary Insights -->
+    <div class="row g-5 mb-5">
+        <div class="col-lg-6">
+            <div class="card-premium p-4 p-md-5">
+                <h4 class="fw-bold mb-4" style="font-family: 'Playfair Display', serif;"><i class="fas fa-hand-holding-usd text-accent me-2"></i>Security Burden Index</h4>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr class="small text-muted letter-spacing-1">
+                                <th>LOCALITY</th>
+                                <th class="text-end">RATIO (MONTHS)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="small fw-medium">
+                            {% for item in deposit_ratio %}
+                            <tr>
+                                <td class="text-muted">{{ item.0 }}</td>
+                                <td class="text-end"><span class="badge bg-soft-primary text-primary px-3">{{ item.1 }}x</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card-premium p-4 p-md-5">
+                <h4 class="fw-bold mb-4" style="font-family: 'Playfair Display', serif;"><i class="fas fa-gem text-accent me-2"></i>Luxury Inventory</h4>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr class="small text-muted letter-spacing-1">
+                                <th>LOCALITY</th>
+                                <th class="text-end">PREMIUM UNITS</th>
+                            </tr>
+                        </thead>
+                        <tbody class="small fw-medium">
+                            {% for item in luxury_count %}
+                            <tr>
+                                <td class="text-muted">{{ item.0 }}</td>
+                                <td class="text-end"><span class="badge bg-soft-accent text-accent px-3">{{ item.1 }} Units</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Amenity Dashboard -->
+    <div class="card-premium p-4 p-md-5 mb-5">
+        <h4 class="fw-bold mb-5" style="font-family: 'Playfair Display', serif;"><i class="fas fa-building text-accent me-2"></i>Amenity Coverage Matrix</h4>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr class="small text-muted letter-spacing-1">
+                        <th>LOCALITY</th>
+                        <th class="text-center">TOTAL</th>
+                        <th class="text-center">GYM %</th>
+                        <th class="text-center">POOL %</th>
+                        <th class="text-center">LIFT %</th>
+                        <th class="text-center">PARKING %</th>
+                    </tr>
+                </thead>
+                <tbody class="small">
+                    {% for item in amenity_presence %}
+                    <tr>
+                        <td class="fw-bold text-dark">{{ item.0 }}</td>
+                        <td class="text-center text-muted fw-bold">{{ item.1 }}</td>
+                        <td class="text-center"><span class="badge bg-soft-primary text-primary">{{ item.2 }}</span></td>
+                        <td class="text-center"><span class="badge bg-soft-accent text-accent">{{ item.3 }}</span></td>
+                        <td class="text-center"><span class="badge bg-soft-secondary text-secondary">{{ item.4 }}</span></td>
+                        <td class="text-center"><span class="badge bg-soft-primary text-primary">{{ item.5 }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Quiz Insights Hub -->
+    <div class="card-premium p-4 p-md-5 mb-5 overflow-hidden">
+        <div class="row align-items-end mb-5">
+            <div class="col-lg-7">
+                <h3 class="fw-bold mb-2" style="font-family: 'Playfair Display', serif;">Intelligence Hub</h3>
+                <p class="text-muted mb-0">Search through our deep-learning extracted market insights.</p>
+            </div>
+            <div class="col-lg-5 mt-4 mt-lg-0">
+                <div class="input-group search-premium">
+                    <span class="input-group-text border-0 bg-transparent ps-3"><i class="fas fa-search text-muted"></i></span>
+                    <input type="text" id="quizSearch" class="form-control border-0 px-2" placeholder="Search keywords (e.g. 'high rent')" onkeyup="filterInsights()">
+                </div>
+            </div>
+        </div>
+
+        <div id="noResults" class="alert bg-soft-accent text-accent d-none py-3 px-4 border-0">
+            <i class="fas fa-exclamation-circle me-2"></i> No specific insights match your query. Try different parameters.
+        </div>
+
+        <div class="row g-4" id="insightsGrid">
+            {% for item in quiz_insights %}
+            <div class="col-md-6 insight-card-wrapper">
+                <div class="p-4 rounded-4 border bg-white h-100 transition-all quiz-card-premium">
+                    <h6 class="text-muted small fw-bold mb-2 question-text">{{ item.question }}</h6>
+                    <div class="fw-bold text-dark d-flex align-items-center">
+                        <i class="fas fa-chevron-right text-accent me-2 x-small"></i>
+                        {{ item.answer }}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Navigation Footer -->
+    <div class="text-center mt-5">
+        <a href="/insights/" class="btn btn-premium px-5 py-3 me-3">
+            <i class="fas fa-chart-pie me-2"></i>Market Insights
+        </a>
+        <a href="/amenities/" class="btn btn-outline-secondary px-5 py-3">
+            Amenities Analysis
+        </a>
+    </div>
+</div>
+
+<style>
+    .letter-spacing-1 { letter-spacing: 1px; }
+    .letter-spacing-2 { letter-spacing: 2px; }
+    .bg-soft-primary { background-color: rgba(15, 23, 42, 0.05); }
+    .bg-soft-accent { background-color: rgba(197, 168, 128, 0.1); }
+    .bg-soft-secondary { background-color: rgba(100, 116, 139, 0.05); }
+    .text-accent { color: var(--accent); }
+    .x-small { font-size: 0.7rem; }
+    
+    .search-premium {
+        background: #f8fafc;
+        border-radius: 50px;
+        border: 1px solid #e2e8f0;
+        transition: all 0.3s ease;
+    }
+    .search-premium:focus-within {
+        background: white;
+        border-color: var(--accent);
+        box-shadow: 0 4px 12px rgba(197,168,128,0.15);
+    }
+    
+    .quiz-card-premium:hover {
+        border-color: var(--accent) !important;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        transform: translateY(-2px);
+    }
+    
+    .transition-all { transition: all 0.3s ease; }
+</style>
+
+<script>
+function filterInsights() {
+    const input = document.getElementById('quizSearch');
+    const filter = input.value.toLowerCase().trim();
+    const cards = document.getElementsByClassName('insight-card-wrapper');
+    const noResults = document.getElementById('noResults');
+    let hasResults = false;
+
+    for (let i = 0; i < cards.length; i++) {
+        const questionText = cards[i].querySelector('.question-text').innerText.toLowerCase();
+
+        if (filter === '') {
+            // Show only first 6 by default
+            if (i < 6) cards[i].classList.remove('d-none');
+            else cards[i].classList.add('d-none');
+            hasResults = true;
+        } else {
+            if (questionText.indexOf(filter) > -1) {
+                cards[i].classList.remove('d-none');
+                hasResults = true;
+            } else {
+                cards[i].classList.add('d-none');
+            }
+        }
+    }
+    noResults.classList.toggle('d-none', hasResults);
+}
+
+document.addEventListener('DOMContentLoaded', filterInsights);
+</script>
+{% endblock %}

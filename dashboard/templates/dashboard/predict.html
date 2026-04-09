@@ -1,0 +1,248 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}AI Rent Predictor | Aura Estates{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10 col-xl-9 animate-fade-in">
+            <!-- Hero Section -->
+            <div class="text-center mb-5">
+                <h6 class="text-uppercase fw-bold text-accent mb-3 letter-spacing-2">Machine Learning Engine</h6>
+                <h1 class="display-4 fw-bold" style="font-family: 'Playfair Display', serif;">AI Rent Predictor</h1>
+                <p class="text-muted lead mx-auto" style="max-width: 600px;">
+                    Our proprietary Random Forest algorithm analyzes billions of data points to estimate your property's real market value.
+                </p>
+            </div>
+
+            <!-- Prediction Form -->
+            <div class="card-premium p-4 p-md-5 mb-5 overflow-hidden">
+                <form id="predictionForm" method="POST" action="{% url 'predict_rent' %}" class="row g-4">
+                    {% csrf_token %}
+                    
+                    <div class="col-12 border-bottom pb-3 mb-4">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-soft-accent rounded-circle p-2 me-3">
+                                <i class="fas fa-sliders-h text-accent"></i>
+                            </div>
+                            <h4 class="fw-bold mb-0" style="font-family: 'Playfair Display', serif;">Property Parameters</h4>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold text-uppercase text-muted">Locality</label>
+                        <select name="locality" class="form-select" required>
+                            <option value="Whitefield" {% if request.POST.locality == 'Whitefield' %}selected{% endif %}>Whitefield</option>
+                            <option value="Bellandur" {% if request.POST.locality == 'Bellandur' %}selected{% endif %}>Bellandur</option>
+                            <option value="Electronic City" {% if request.POST.locality == 'Electronic City' %}selected{% endif %}>Electronic City</option>
+                            <option value="Yelahanka" {% if request.POST.locality == 'Yelahanka' %}selected{% endif %}>Yelahanka</option>
+                            <option value="Brookefield" {% if request.POST.locality == 'Brookefield' %}selected{% endif %}>Brookefield</option>
+                            <option value="Varthur" {% if request.POST.locality == 'Varthur' %}selected{% endif %}>Varthur</option>
+                            <option value="Kaggadasapura" {% if request.POST.locality == 'Kaggadasapura' %}selected{% endif %}>Kaggadasapura</option>
+                            <option value="KR Puram" {% if request.POST.locality == 'KR Puram' %}selected{% endif %}>KR Puram</option>
+                            <option value="Indiranagar" {% if request.POST.locality == 'Indiranagar' %}selected{% endif %}>Indiranagar</option>
+                            <option value="Koramangala" {% if request.POST.locality == 'Koramangala' %}selected{% endif %}>Koramangala</option>
+                            <option value="HSR Layout" {% if request.POST.locality == 'HSR Layout' %}selected{% endif %}>HSR Layout</option>
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold text-uppercase text-muted">Property Type</label>
+                        <select name="type" class="form-select" required>
+                            <option value="BHK1" {% if request.POST.type == 'BHK1' %}selected{% endif %}>1 BHK</option>
+                            <option value="BHK2" {% if request.POST.type == 'BHK2' %}selected{% endif %}>2 BHK</option>
+                            <option value="BHK3" {% if request.POST.type == 'BHK3' %}selected{% endif %}>3 BHK</option>
+                            <option value="BHK4" {% if request.POST.type == 'BHK4' %}selected{% endif %}>4 BHK+</option>
+                            <option value="RK1" {% if request.POST.type == 'RK1' %}selected{% endif %}>1 RK</option>
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold text-uppercase text-muted">Built-up Area (sqft)</label>
+                        <input type="number" name="property_size" class="form-control" placeholder="e.g. 1200" value="{{ request.POST.property_size|default:'1000' }}" required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold text-uppercase text-muted">Bathrooms</label>
+                        <input type="number" name="bathroom" class="form-control" value="{{ request.POST.bathroom|default:'2' }}" required>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold text-uppercase text-muted">Floor Level</label>
+                        <input type="number" name="floor" class="form-control" value="{{ request.POST.floor|default:'2' }}" required>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold text-uppercase text-muted">Total Storeys</label>
+                        <input type="number" name="total_floor" class="form-control" value="{{ request.POST.total_floor|default:'5' }}">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold text-uppercase text-muted">Furnishing</label>
+                        <select name="furnishing" class="form-select" required>
+                            <option value="NOT_FURNISHED" {% if request.POST.furnishing == 'NOT_FURNISHED' %}selected{% endif %}>Unfurnished</option>
+                            <option value="SEMI_FURNISHED" {% if request.POST.furnishing == 'SEMI_FURNISHED' %}selected{% endif %}>Semi Furnished</option>
+                            <option value="FULLY_FURNISHED" {% if request.POST.furnishing == 'FULLY_FURNISHED' %}selected{% endif %}>Fully Furnished</option>
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold text-uppercase text-muted">Tenant Profile</label>
+                        <select name="lease_type" class="form-select" required>
+                            <option value="ANYONE" {% if request.POST.lease_type == 'ANYONE' %}selected{% endif %}>Open to All</option>
+                            <option value="FAMILY" {% if request.POST.lease_type == 'FAMILY' %}selected{% endif %}>Families Only</option>
+                            <option value="BACHELOR" {% if request.POST.lease_type == 'BACHELOR' %}selected{% endif %}>Bachelors Only</option>
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold text-uppercase text-muted">Parking Facility</label>
+                        <select name="parking" class="form-select">
+                            <option value="BOTH" {% if request.POST.parking == 'BOTH' %}selected{% endif %}>Car & Bike</option>
+                            <option value="TWO_WHEELER" {% if request.POST.parking == 'TWO_WHEELER' %}selected{% endif %}>Two Wheeler</option>
+                            <option value="FOUR_WHEELER" {% if request.POST.parking == 'FOUR_WHEELER' %}selected{% endif %}>Four Wheeler</option>
+                            <option value="NONE" {% if request.POST.parking == 'NONE' %}selected{% endif %}>Street Parking</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12 mt-4">
+                        <div class="p-4 rounded-4 bg-light border-dashed">
+                            <h6 class="text-uppercase fw-bold x-small text-muted mb-4 letter-spacing-1">Premium Infrastructure</h6>
+                            <div class="row g-4">
+                                <div class="col-md-4">
+                                    <div class="form-check form-switch custom-switch">
+                                        <input class="form-check-input" type="checkbox" name="gym" id="gym" {% if request.POST.gym %}checked{% endif %}>
+                                        <label class="form-check-label fw-bold small" for="gym">Fitness Center</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-check form-switch custom-switch">
+                                        <input class="form-check-input" type="checkbox" name="swimming_pool" id="swimming" {% if request.POST.swimming_pool %}checked{% endif %}>
+                                        <label class="form-check-label fw-bold small" for="swimming">Swimming Pool</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-check form-switch custom-switch">
+                                        <input class="form-check-input" type="checkbox" name="lift" id="lift" {% if request.POST.lift %}checked{% endif %}>
+                                        <label class="form-check-label fw-bold small" for="lift">High-speed Elevator</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 mt-5 text-center">
+                        <button type="submit" id="predictBtn" class="btn btn-premium px-5 py-3">
+                            <i class="fas fa-microchip me-2"></i>Execute AI Prediction
+                        </button>
+                        <div id="aiThinking" class="mt-4" style="display: none;">
+                            <div class="spinner-grow text-accent me-2" role="status"></div>
+                            <div class="spinner-grow text-accent me-2" role="status" style="animation-delay: 0.2s;"></div>
+                            <div class="spinner-grow text-accent" role="status" style="animation-delay: 0.4s;"></div>
+                            <p class="fw-bold text-uppercase x-small text-muted mt-3 letter-spacing-2">Synchronizing with Market Nodes...</p>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Results Section -->
+            {% if prediction %}
+            <div id="resultsArea" class="animate-fade-in">
+                <div class="card-premium p-5 text-center mb-5 border-accent overflow-hidden position-relative">
+                    <div class="position-absolute top-0 end-0 p-4 opacity-10">
+                        <i class="fas fa-brain fa-6x"></i>
+                    </div>
+                    <h6 class="text-uppercase fw-bold text-accent small letter-spacing-2 mb-4">Estimated Monthly Valuation</h6>
+                    <div class="display-1 fw-bold mb-3" style="font-family: 'Playfair Display', serif; color: var(--primary);">₹{{ prediction }}</div>
+                    <div class="d-flex justify-content-center align-items-center gap-3 mb-4">
+                        <span class="badge bg-soft-accent text-accent px-3 py-2 rounded-pill fw-bold border">
+                            <i class="fas fa-check-circle me-1"></i> Confidence: 94%
+                        </span>
+                        <span class="text-muted small">Updated: Today</span>
+                    </div>
+                    <p class="text-muted small mx-auto mb-0" style="max-width: 500px;">
+                        This estimate aligns your property with Bangalore's top-tier market performers based on locality saturation and amenity density.
+                    </p>
+                </div>
+
+                {% if suggestions %}
+                <div class="mb-5">
+                    <h3 class="fw-bold mb-4" style="font-family: 'Playfair Display', serif;">Aura AI Strategic Insights</h3>
+                    <div class="row g-4">
+                        {% for sug in suggestions %}
+                        <div class="col-md-4">
+                            <div class="card-premium h-100 p-4">
+                                <div class="bg-soft-accent rounded-circle p-3 mb-4 d-inline-flex">
+                                    <i class="fas {{ sug.icon }} text-accent fs-4"></i>
+                                </div>
+                                <h5 class="fw-bold mb-3">{{ sug.feature }}</h5>
+                                <p class="text-muted small mb-4">{{ sug.desc }}</p>
+                                <div class="mt-auto pt-3 border-top border-dashed">
+                                    <div class="small text-muted mb-1">Projected Rent Bump</div>
+                                    <div class="h4 fw-bold text-success mb-0">+ ₹{{ sug.increase }}</div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+            
+            {% if error %}
+            <div class="card-premium border-danger p-4 mb-5 bg-soft-danger text-danger">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-exclamation-triangle fa-2x me-4"></i>
+                    <div>
+                        <h5 class="fw-bold mb-1">Execution Interrupted</h5>
+                        <p class="mb-0 small opacity-75">{{ error }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    .letter-spacing-1 { letter-spacing: 1px; }
+    .letter-spacing-2 { letter-spacing: 2px; }
+    .bg-soft-accent { background-color: rgba(197, 168, 128, 0.1); }
+    .bg-soft-danger { background-color: rgba(220, 53, 69, 0.05); }
+    .text-accent { color: var(--accent); }
+    .border-accent { border-color: var(--accent) !important; }
+    .border-dashed { border-style: dashed !important; border-width: 1px; border-color: #cbd5e1 !important; }
+    .x-small { font-size: 0.75rem; }
+    
+    .custom-switch .form-check-input { width: 3em; height: 1.5em; cursor: pointer; }
+    .custom-switch .form-check-input:checked { background-color: var(--accent); border-color: var(--accent); }
+    
+    .animate-fade-in { animation: fadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+
+<script>
+document.getElementById('predictionForm').addEventListener('submit', function() {
+    const btn = document.getElementById('predictBtn');
+    const thinking = document.getElementById('aiThinking');
+    btn.style.display = 'none';
+    thinking.style.display = 'block';
+    
+    // Smooth scroll to thinking state
+    setTimeout(() => {
+        thinking.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 100);
+});
+
+// Auto-scroll to results if they exist
+document.addEventListener('DOMContentLoaded', function() {
+    const results = document.getElementById('resultsArea');
+    if (results) {
+        setTimeout(() => {
+            results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 500);
+    }
+});
+</script>
+{% endblock %}

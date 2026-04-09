@@ -1,0 +1,145 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}AI Matchmaker | Aura Estates{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10 col-xl-9 animate-fade-in">
+            <!-- Hero Header -->
+            <div class="text-center mb-5">
+                <h6 class="text-uppercase fw-bold text-accent mb-3 letter-spacing-2">Lifestyle Discovery</h6>
+                <h1 class="display-4 fw-bold" style="font-family: 'Playfair Display', serif;">Find Your Perfect Vibe.</h1>
+                <p class="text-muted lead mx-auto" style="max-width: 600px;">
+                    Our AI Matchmaker connects your lifestyle footprint to Bangalore's most compatible neighborhoods.
+                </p>
+            </div>
+
+            <!-- Lifestyle Questionnaire -->
+            <div class="card-premium p-4 p-md-5 mb-5 overflow-hidden">
+                <form method="POST" action="{% url 'lifestyle_match' %}" class="row g-4">
+                    {% csrf_token %}
+                    
+                    <div class="col-12 border-bottom pb-3 mb-4">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-soft-accent rounded-circle p-2 me-3">
+                                <i class="fas fa-heart text-accent"></i>
+                            </div>
+                            <h4 class="fw-bold mb-0" style="font-family: 'Playfair Display', serif;">Personality & Lifestyle</h4>
+                        </div>
+                    </div>
+                    
+                    <div class="col-12">
+                        <label class="form-label small fw-bold text-muted text-uppercase mb-3">Which narrative describes your daily life?</label>
+                        <select name="vibe" class="form-select py-3" required>
+                            <option value="it_hub" {% if request.POST.vibe == 'it_hub' %}selected{% endif %}>Elite Tech Connectivity (Major Office Hubs)</option>
+                            <option value="quiet" {% if request.POST.vibe == 'quiet' %}selected{% endif %}>Suburban Serenity (Greenery & Quiet Streets)</option>
+                            <option value="premium" {% if request.POST.vibe == 'premium' %}selected{% endif %}>Cosmopolitan Luxury (Cafes, Malls & High-Rises)</option>
+                            <option value="budget" {% if request.POST.vibe == 'budget' %}selected{% endif %}>Effortless Mobility (Maximum ROI & Connectivity)</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold text-muted text-uppercase mb-3">Household Dynamic</label>
+                        <select name="tenant" class="form-select py-3" required>
+                            <option value="BACHELOR" {% if request.POST.tenant == 'BACHELOR' %}selected{% endif %}>Individual / Young Professional</option>
+                            <option value="FAMILY" {% if request.POST.tenant == 'FAMILY' %}selected{% endif %}>High-Performance Family / Couple</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold text-muted text-uppercase mb-3">Monthly Acquisition Budget</label>
+                        <div class="input-group search-premium">
+                            <span class="input-group-text border-0 bg-transparent ps-3"><i class="fas fa-rupee-sign text-muted"></i></span>
+                            <input type="number" name="budget" class="form-control border-0 py-3" value="{{ request.POST.budget|default:'50000' }}" placeholder="e.g. 50000">
+                        </div>
+                    </div>
+
+                    <div class="col-12 mt-5 text-center">
+                        <button type="submit" class="btn btn-premium px-5 py-3">
+                            <i class="fas fa-sparkles me-2"></i>Initiate Match Discovery
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Match Results -->
+            {% if match %}
+            <div class="animate-fade-in">
+                <div class="card-premium p-5 text-center mb-5 border-accent overflow-hidden position-relative" style="background: linear-gradient(to bottom right, #ffffff, #fffdfa);">
+                    <div class="position-absolute top-0 end-0 p-4 opacity-10">
+                        <i class="fas fa-map-marked-alt fa-6x"></i>
+                    </div>
+                    
+                    <h6 class="text-uppercase fw-bold text-accent small letter-spacing-2 mb-4">Prime Destination Identified</h6>
+                    <h1 class="display-3 fw-bold mb-3" style="font-family: 'Playfair Display', serif; color: var(--primary);">{{ match.locality }}</h1>
+                    
+                    <div class="d-flex justify-content-center align-items-center gap-3 mb-4">
+                        <span class="badge bg-soft-accent text-accent px-3 py-2 rounded-pill fw-bold border">
+                            <i class="fas fa-bolt me-1"></i> {{ match.match }} Compatibility Index
+                        </span>
+                        <span class="text-muted small">Updated: Live</span>
+                    </div>
+                    
+                    <p class="text-muted lead mx-auto mb-5" style="max-width: 600px;">{{ match.desc }}</p>
+                    
+                    <div class="card-premium bg-light border-0 p-4 d-inline-flex flex-row align-items-center gap-5 mx-auto">
+                        <div class="text-start">
+                            <div class="small text-muted mb-1 text-uppercase fw-bold letter-spacing-1">Market Yield</div>
+                            <div class="h3 fw-bold mb-0 text-dark">₹{{ match.avg_rent }}<span class="small text-muted fw-normal">/mo</span></div>
+                        </div>
+                        <a href="{% url 'search' %}?locality={{ match.locality|urlencode }}" class="btn btn-premium rounded-pill px-4">Browse Region</a>
+                    </div>
+                </div>
+
+                {% if properties %}
+                <div class="mb-5">
+                    <h4 class="fw-bold mb-4" style="font-family: 'Playfair Display', serif;"><i class="fas fa-gem text-accent me-2"></i>Signature Selections in {{ match.locality }}</h4>
+                    <div class="row g-4">
+                        {% for prop in properties %}
+                        <div class="col-md-4">
+                            <div class="card-premium p-4 h-100 shadow-premium-hover">
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <h6 class="fw-bold mb-0 text-primary">{{ prop.type }} Unit</h6>
+                                    <span class="badge bg-soft-accent text-accent">₹{{ prop.rent }}</span>
+                                </div>
+                                <p class="small text-muted mb-3"><i class="fas fa-couch me-1"></i> {{ prop.furnishing|title }}</p>
+                                <button class="btn btn-sm btn-outline-primary w-100 rounded-pill">View Detail</button>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% else %}
+                <div class="card-premium p-5 text-center border-dashed mb-5">
+                    <i class="fas fa-search-minus text-muted fa-3x mb-4"></i>
+                    <h5 class="fw-bold mb-2">Regional Availability Gap</h5>
+                    <p class="text-muted small mb-0">We found the perfect locality, but current inventory at your specific budget is constrained. Try a minor budget adjustment.</p>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    .letter-spacing-1 { letter-spacing: 1px; }
+    .letter-spacing-2 { letter-spacing: 2px; }
+    .bg-soft-accent { background-color: rgba(197, 168, 128, 0.1); }
+    .text-accent { color: var(--accent); }
+    .border-accent { border-color: var(--accent) !important; }
+    .border-dashed { border-style: dashed !important; border-width: 1px; border-color: #cbd5e1 !important; }
+    .search-premium {
+        background: #f8fafc;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        transition: all 0.3s ease;
+    }
+    .search-premium:focus-within {
+        background: white;
+        border-color: var(--accent);
+        box-shadow: 0 4px 12px rgba(197,168,128,0.1);
+    }
+</style>
+{% endblock %}
